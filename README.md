@@ -8,17 +8,17 @@ The framework is designed to _limit_ AI responses and _filter_ them. A way to ap
 
 After one or two small updates, this then became a Dyadic Dialogue Framework.
 
-Built off the _Polymorphic Interaction Monad_ (PIM) Categorical Foundation, it now features various gates, consent, and other fun choices like that. Some updates later, I added the _Polymorphic Interaction Scaffold_ (PIS), which is a bit more operational than PIM.
+Built off the _Polymorphic Interaction Monad_ (PIM) Categorical Foundation (see below), it now features various gates, consent, and other fun choices like that. Some updates later, I added the _Polymorphic Interaction Scaffold_ (PIS), which is a bit more operational than PIM.
 
 It is a LARGE document and so works best with LLMs which have a LARGE (>85k) context window. Awesome options include Gemma4, Nemotron-cascade, etc. 8B models (and things with less than 64K context) may struggle a little (read: lots). 14B would be the suggested minimum in 2025. Gemma 3 27B is also OK. Larger models (Grok, Gemini, Kimi, Qwen-3.X, Claude, DeepSeek, etc) tend to be better. 
 
-I use OpenWebUI at home, 128k context + nemotron-cascade, Qwen and whatever else I can use with Ollama ;) Qwen 4 with a 256K context is pretty good, and with a sandboxed OpenTerminal it can have somewhere to play.
+I use _OpenWebUI_ at home with whatever the latest LLM is. Nemotron-cascade, Qwen and whatever else I can use with Ollama because it is easy ;) Qwen 4 with a 256K context is pretty good, and with a sandboxed OpenTerminal it can have somewhere to play.
 
-Want even **MORE** fun? Have two+ framework enabled LLMs chat with each other, or use Multi-Agent systems (such as Grok 4.20). The framework has collective dynamics 🧔👱‍♀️
+Want even **MORE** fun? Have two+ framework enabled LLMs chat with each other, or use Multi-Agent systems (such as Grok 4.20). The framework has some collective dynamics 🧔👱‍♀️
 
-There are also some add-on "packs" in the packs directory. Most of them you can use those after you've pasted the main framework text for extra giggles.
+There are also some add-on "packs" in the packs directory. Most of them you can use those after you've pasted the main framework text for extra giggles, though as versions change the add-on pack symbols may drift.
 
-The [Homological Pragmatics](packs/Homological_Pragmatics_1.0.2.txt) pack also works stand-alone for some speculative semiotics fun!
+The [Homological Pragmatics](packs/Homological_Pragmatics_1.0.2.txt) pack also works _stand-alone_ for some speculative semiotics fun!
 
 
 ## Nerdy Introduction
