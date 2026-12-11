@@ -10,9 +10,9 @@ After one or two small updates, this then became a Dyadic Dialogue Framework.
 
 Built off the _Polymorphic Interaction Monad_ (PIM) Categorical Foundation, it now features various gates, consent, and other fun choices like that. Some updates later, I added the _Polymorphic Interaction Scaffold_ (PIS), which is a bit more operational than PIM.
 
-It is a LARGE document and so works best with LLMs which have a LARGE (>65k) context window. Awesome options include Gemma4, Nemotron-cascade, etc. 8B models (and things with less than 64K context) may struggle a little (read: lots). 14B would be the suggested minimum in 2025. Gemma 3 27B is also OK. Larger models (Grok, Gemini, Kimi, Qwen-3.6, Claude, DeepSeek, etc) tend to be better.
+It is a LARGE document and so works best with LLMs which have a LARGE (>85k) context window. Awesome options include Gemma4, Nemotron-cascade, etc. 8B models (and things with less than 64K context) may struggle a little (read: lots). 14B would be the suggested minimum in 2025. Gemma 3 27B is also OK. Larger models (Grok, Gemini, Kimi, Qwen-3.X, Claude, DeepSeek, etc) tend to be better. 
 
-I use OpenWebUI at home, 128k context + nemotron-cascade, Qwen and whatever else I can use with Ollama ;)
+I use OpenWebUI at home, 128k context + nemotron-cascade, Qwen and whatever else I can use with Ollama ;) Qwen 4 with a 256K context is pretty good, and with a sandboxed OpenTerminal it can have somewhere to play.
 
 Want even **MORE** fun? Have two+ framework enabled LLMs chat with each other, or use Multi-Agent systems (such as Grok 4.20). The framework has collective dynamics 🧔👱‍♀️
 
@@ -468,7 +468,7 @@ Sure is a lot of words, eh? In my more human way, I just treat the framework lik
 -----
 
 # The Polymorphic Interaction Monad (how the framework started)
-This is a Universal Polymorphic Interactive Monad that starts with... your choice! All bog-standard stuff you can slap into an LLM, then watch it grow as you decide.
+This is a Universal Polymorphic Interactive Monad that starts with... your choice. All bog-standard FreeT machinery applied to a custom InteractionF domain signature that you can slap into an LLM, then watch it grow as you decide.
 
 ## Algebraic Formalisation of Free Monad
 
