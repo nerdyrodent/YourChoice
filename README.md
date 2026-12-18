@@ -474,32 +474,26 @@ This is a Universal Polymorphic Interactive Monad that starts with... your choic
 ---
 
 
-## Algebraic Formalisation of Free Monad
+# Algebraic Formalisation of Free Monad Transformer
 
-### The Signature Functor
+## The Signature Functor
 
-```text
-
+```haskell
 InteractionF : Set → Set
 InteractionF(X) = Scenario × List Choice × (Choice → X)    [Present]
                 + Choice × (Outcome → X)                    [Process]
                 + StateChange × (NewState → X)              [Transform]
-
 ```
 
+## The Polymorphic Interaction Monad Transformer
 
-### The Polymorphic Interaction Monad Transformer
-
-```text
+```haskell
 PIM : Mon → Mon
 PIM(M)(A) = FreeT(InteractionF, M)(A)
           = μX. M(A + InteractionF(X))
-
 ```
 
-*(Recursive form of `FreeT`; matches Haskell's `FreeT f m a = m (Either a (f (FreeT f m a)))`)*
-
----
+*(Recursive form of `FreeT`; matches Haskell's `FreeT f m a = m (Either a (f (FreeT f m a)))`.)*
 
 ## Universal Property (Initiality)
 
@@ -524,12 +518,14 @@ For a given host monad M, the Kleisli category 𝒦(PIM(M)) has:
 - **Objects:** Types A, B, C, …
 - **Morphisms:** A →_𝒦 B ≜ A → PIM(M)(B)
 - **Identity:** η_A : A → PIM(M)(A)
-- **Composition:** (f >=> g)(a) = f(a) >>= g
+- **Composition:** (f >=> g)(a) = f(a) >>=_PIM g
 
 ## The Adjunction
 
 ```text
-PIM ⊣ U : InteractionAlg(Mon) → Mon
+PIM : Mon → InteractionAlg(Mon)
+U   : InteractionAlg(Mon) → Mon
+PIM ⊣ U
 ```
 
 Where U forgets the `InteractionF`-algebraic operation α on the monad.
@@ -547,15 +543,15 @@ For PIM(M)(A) = M(A + InteractionF(PIM(M)(A))):
 ### Lift (`lift : M(A) → PIM(M)(A)`)
 
 ```haskell
-lift(ma) = ma >>= λa. η_M(Left(a))
+lift(ma) = ma >>=_M λa. η_M(Left(a))
 ```
 
-### Bind (`>>= : PIM(M)(A) × (A → PIM(M)(B)) → PIM(M)(B)`)
+### Bind (`>>=_PIM : PIM(M)(A) × (A → PIM(M)(B)) → PIM(M)(B)`)
 
 ```haskell
-m >>= f = m >>= λstep. case step of
+m >>=_PIM f = m >>=_M λstep. case step of
   Left(a)   → f(a)
-  Right(fx) → η_M(Right(InteractionF(λx. x >>= f)(fx)))
+  Right(fx) → η_M(Right(InteractionF(λx. x >>=_PIM f)(fx)))
 ```
 
 Where `InteractionF` maps `g` over the continuations:
@@ -583,23 +579,23 @@ transform(δ) = η_M(Right(Transform(δ, η_PIM)))
 
 ## Interpreter Fold (`h` / `iterT`)
 
-Given an algebra `α : InteractionF(M(A)) → M(A)`, the unique monad morphism `h : PIM(M)(A) → M(A)` folds the tree down into the host monad:
+For a fixed type `A`, specializing the natural transformation α to a single component `α_A : InteractionF(M(A)) → M(A)` (or supplying any `InteractionF`-algebra on carrier `M(A)`) gives an `InteractionF`-algebra morphism `h(α_A) : PIM(M)(A) → M(A)` that folds the tree down into the host monad (matching Haskell's `iterT`):
 
 ```haskell
-h(α) : PIM(M)(A) → M(A)
-h(α)(m) = m >>= λstep. case step of
+h(α_A) : PIM(M)(A) → M(A)
+h(α_A)(m) = m >>=_M λstep. case step of
   Left(a)   → η_M(a)
-  Right(fx) → α(InteractionF(h(α))(fx))
+  Right(fx) → α_A(InteractionF(h(α_A))(fx))
 ```
 
 Expanded by domain constructor:
 
 ```haskell
-h(α)(m) = m >>= λstep. case step of
+h(α_A)(m) = m >>=_M λstep. case step of
   Left(a)                    → η_M(a)
-  Right(Present(s, opts, k)) → α(Present(s, opts, λc. h(α)(k(c))))
-  Right(Process(c, k))       → α(Process(c, λo. h(α)(k(o))))
-  Right(Transform(δ, k))     → α(Transform(δ, λs. h(α)(k(s))))
+  Right(Present(s, opts, k)) → α_A(Present(s, opts, λc. h(α_A)(k(c))))
+  Right(Process(c, k))       → α_A(Process(c, λo. h(α_A)(k(o))))
+  Right(Transform(δ, k))     → α_A(Transform(δ, λs. h(α_A)(k(s))))
 ```
 
 **The Key:** This is useful for choice-progression systems where host monadic effects interleave at every step of an interaction tree.
