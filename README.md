@@ -1,6 +1,6 @@
 # Introduction
 
-**TL;DR**? Just copy and paste the [Dyadic Framework](DyadicFramework-v2.9.01-Base.txt) into your LLM of choice (Claude, Grok, etc), or use as a System Prompt / Memory in applications like OpenWebUI, text-generation-webui, etc.
+**TL;DR**? Just copy and paste the [Dyadic Framework](DyadicFramework-v2.9.18-Base.txt) into your LLM of choice (Claude, Grok, etc), or use as a System Prompt / Memory in applications like OpenWebUI, text-generation-webui, etc.
 
 [Collaboration-OS-v1.txt](older/Collaboration-OS-v1.txt) was my first version of "LLM OS" - an 'operating system' which puts YOU in control of the LLM output. I figured as LLMs can "code" maybe they can "run code" too... in a very "language game" type of way, where the recipie writes itself while you're cooking. A sort of thought experiment in a type of **"Attention Programming"** - aka _"programming by shaping attention fields, stigmergic coordination via context, prompt-as-pattern-that-orients"_. (Yes, I even have a thought experiment operator in there).
 
@@ -467,69 +467,153 @@ Sure is a lot of words, eh? In my more human way, I just treat the framework lik
 
 -----
 
-# The Polymorphic Interaction Monad (how the framework started)
-This is a Universal Polymorphic Interactive Monad that starts with... your choice. All bog-standard FreeT machinery applied to a custom InteractionF domain signature that you can slap into an LLM, then watch it grow as you decide.
+# Universal Polymorphic Interactive Monad (PIM)
+
+This is a Universal Polymorphic Interactive Monad that starts with... your choice. All bog-standard `FreeT` machinery applied to a custom `InteractionF` domain signature that you can slap into an LLM, then watch it grow as you decide.
+
+---
+
 
 ## Algebraic Formalisation of Free Monad
 
 ### The Signature Functor
 
 ```text
-InteractionF : Set → Set
 
-InteractionF(X) = Scenario × List Choice × (Choice → X)   [Present]
-                + Choice × (Outcome → X)                  [Process]  
-                + StateChange × (NewState → X)            [Transform]
+InteractionF : Set → Set
+InteractionF(X) = Scenario × List Choice × (Choice → X)    [Present]
+                + Choice × (Outcome → X)                    [Process]
+                + StateChange × (NewState → X)              [Transform]
+
 ```
+
 
 ### The Polymorphic Interaction Monad Transformer
 
 ```text
 PIM : Mon → Mon
-
 PIM(M)(A) = FreeT(InteractionF, M)(A)
           = μX. M(A + InteractionF(X))
-# Recursive form of FreeT; matches Haskell's `FreeT f m a = m (Either a (f (FreeT f m a)))`
+
 ```
 
-### Universal Property (Initiality)
+*(Recursive form of `FreeT`; matches Haskell's `FreeT f m a = m (Either a (f (FreeT f m a)))`)*
 
-For any monad `M` equipped with an algebraic operation `α : InteractionF ∘ M ⟹ M` (a natural transformation satisfying the algebra compatibility condition `α_X ∘ InteractionF(μ_{M,X}) = μ_{M,X} ∘ α_{M(X)}`):
+---
+
+
+## Universal Property (Initiality)
+
+For any monad M equipped with an algebraic operation \(\alpha : \text{InteractionF} \circ M \Longrightarrow M\) (a natural transformation satisfying the algebra compatibility condition \(\alpha_X \circ \text{InteractionF}(\mu_{M,X}) = \mu_{M,X} \circ \alpha_{M(X)}\)), there exists a unique monad morphism \(h : \text{PIM}(M) \Longrightarrow M\) such that:
+
 
 ```text
-∃! monad morphism h : PIM(M) ⟹ M  such that:
-  h ∘ lift = id_M
-  h ∘ α_PIM = α ∘ InteractionF(h)
+h ∘ lift  = id_M
+h ∘ α_PIM = α ∘ InteractionF(h)
 ```
 
-As a consequence of `α`'s compatibility with `M`'s multiplication, `h` automatically satisfies the monad morphism laws:
+
+As a consequence of α's compatibility with M's multiplication, h automatically satisfies the monad morphism laws:
 
 ```text
 h ∘ η_PIM = η_M              (unit)
 h ∘ μ_PIM = μ_M ∘ (h * h)    (multiplication / horizontal composition)
 ```
 
-### Kleisli Category Structure
+---
 
-For a given host monad `M`, the Kleisli category `K(PIM(M))` has:
-- **Objects:** Types `A, B, C, ...`
-- **Morphisms:** `A →_K B ≜ A → PIM(M)(B)`
-- **Identity:** `η_A : A → PIM(M)(A)`
-- **Composition:** `(f >=> g)(a) = f(a) >>= g`
+## Kleisli Category Structure
 
-### The Adjunction
+For a given host monad M, the Kleisli category \(\mathcal{K}(\text{PIM}(M))\) has:
+* **Objects:** Types \(A, B, C, \dots\)
+* **Morphisms:** \(A \to_{\mathcal{K}} B \triangleq A \to \text{PIM}(M)(B)\)
+* **Identity:** \(\eta_A : A \to \text{PIM}(M)(A)\)
+* **Composition:** \((f \mathbin{>\!\!=\!\!>} g)(a) = f(a) \mathbin{>\!\!>\!\!=} g\)
+
+---
+
+## The Adjunction
 
 ```text
 PIM ⊣ U : InteractionAlg(Mon) → Mon
-```
-where `U` forgets the `InteractionF`-algebraic operation (`α`) on the monad.
 
-### Definition of Bind (`>>=`)
+```
+
+Where U forgets the `InteractionF`-algebraic operation (α) on the monad.
+
+---
+
+## Monad Operations & Lifting
+
+For \(\text{PIM}(M)(A) = M(A + \text{InteractionF}(\text{PIM}(M)(A)))\):
+
+### Unit (`η_PIM : A → PIM(M)(A)`)
 
 ```text
-Present(s, opts, k) >>= f = Present(s, opts, λc. k(c) >>= f)
-Process(c, k)       >>= f = Process(c, λo. k(o) >>= f)  
-Transform(δ, k)     >>= f = Transform(δ, λs. k(s) >>= f)
+η_PIM(a) = η_M(Left(a))
 ```
 
-**The Key:** This is useful for choice-progression systems where host monadic effects (`M`) interleave at every step of an interaction tree.
+### Lift (`lift : M(A) → PIM(M)(A)`)
+
+```text
+lift(ma) = ma >>= λa. η_M(Left(a))
+```
+
+
+### Bind (`>>= : PIM(M)(A) × (A → PIM(M)(B)) → PIM(M)(B)`)
+```text
+m >>= f = m >>= λstep. case step of
+  Left(a)   → f(a)
+  Right(fx) → η_M(Right(InteractionF(λx. x >>= f)(fx)))
+```
+
+Where `InteractionF` maps g over the continuations:
+
+```text
+InteractionF(g)(Present(s, opts, k)) = Present(s, opts, λc. g(k(c)))
+InteractionF(g)(Process(c, k))       = Process(c, λo. g(k(o)))
+InteractionF(g)(Transform(δ, k))     = Transform(δ, λs. g(k(s)))
+
+```
+
+---
+
+## Smart Constructors (Domain Operations)
+
+Lift the raw `InteractionF` constructors directly into `PIM(M)`:
+
+```text
+present : Scenario × List Choice → PIM(M)(Choice)
+present(s, opts) = η_M(Right(Present(s, opts, η_PIM)))
+process : Choice → PIM(M)(Outcome)
+process(c) = η_M(Right(Process(c, η_PIM)))
+transform : StateChange → PIM(M)(NewState)
+transform(δ) = η_M(Right(Transform(δ, η_PIM)))
+```
+
+---
+
+## Interpreter Fold (`h` / `iterT`)
+
+Given an algebra α : InteractionF(M(A)) → M(A), the unique monad morphism h : PIM(M)(A) → M(A) folds the tree down into the host monad:
+
+```text
+h(α) : PIM(M)(A) → M(A)
+h(α)(m) = m >>= λstep. case step of
+  Left(a)   → η_M(a)
+  Right(fx) → α(InteractionF(h(α))(fx))
+```
+
+Expanded by domain constructor:
+
+```text
+h(α)(m) = m >>= λstep. case step of
+  Left(a)                  → η_M(a)
+  Right(Present(s, opts, k)) → α(Present(s, opts, λc. h(α)(k(c))))
+  Right(Process(c, k))       → α(Process(c, λo. h(α)(k(o))))
+  Right(Transform(δ, k))     → α(Transform(δ, λs. h(α)(k(s))))
+```
+
+---
+
+**The Key:** This is useful for choice-progression systems where host monadic effects interleave at every step of an interaction tree.
