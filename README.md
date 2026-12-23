@@ -2,7 +2,7 @@
 
 **TL;DR**? Just copy and paste the [Dyadic Framework](DyadicFramework-v2.9.18-Base.txt) into your LLM of choice (Claude, Grok, etc), or use as a System Prompt / Memory in applications like OpenWebUI, text-generation-webui, etc.
 
-[Collaboration-OS-v1.txt](older/Collaboration-OS-v1.txt) was my first version of "LLM OS" - an 'operating system' which puts YOU in control of the LLM output. I figured as LLMs can "code" maybe they can "run code" too... in a very "language game" type of way, where the recipie writes itself while you're cooking. A sort of thought experiment in a type of **"Attention Programming"** - aka _"programming by shaping attention fields, stigmergic coordination via context, prompt-as-pattern-that-orients"_. (Yes, I even have a thought experiment operator in there).
+[Collaboration-OS-v1.txt](older/Collaboration-OS-v1.txt) was my first version of "LLM OS" - an 'operating system' which puts YOU in control of the LLM output. I figured as LLMs can "code" maybe they can "run code" too... in a very "language game" type of way, where the recipe writes itself while you're cooking. A sort of thought experiment in a type of **"Attention Programming"** - aka _"programming by shaping attention fields, stigmergic coordination via context, prompt-as-pattern-that-orients"_. (Yes, I even have a thought experiment operator in there).
 
 The framework is designed to _limit_ AI responses and _filter_ them. A way to apply a bit of structure to some of the noise. Use it with your own collaborations to generate questions perhaps you hadn't considered, for example. Ideally, have fun, play and see what emerges! Context Engineering is the "what". _Attention Programming_ is the "how". Think "pattern language" (re: Christopher Alexander), but instead for "pattern machines" - such as Large Language Models. I was never into architecture myself, though from the 6-seeds it turned out an LLM can kinda derive the 15 properties (levels of scale, boundaries, gradients, roughness, etc). That is the fun thing about pattern machines... Everything is provisional, and hopefully your LLM won't make "truth claims". It is a "living document" and remember you're talking to an AI ;)
 
@@ -59,7 +59,7 @@ Interested in shapes? Maybe try a probe or two! Check out the probes directory f
 
 The exact text will differ on an LLM-by-LLM basis, but simply interact with it like any normal LLM chat :)
 
-There is a short "default" invocation and the bootstrap-header can provide some estimated "internal metrics" under cetrain conditions, or if asked for. Whilst not actually "computed" in the strictest sense, other "Framework Enhanced" LLMs can parse the metrics for you (if you like), in order to check if certain gates should have fired, for example.
+There is a short "default" invocation and the bootstrap-header can provide some estimated "internal metrics" under certain conditions, or if asked for. Whilst not actually "computed" in the strictest sense, other "Framework Enhanced" LLMs can parse the metrics for you (if you like), in order to check if certain gates should have fired, for example.
 
 Some self-healing & verification is now built in, along with self-modelling.
 
