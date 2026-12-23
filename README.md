@@ -482,7 +482,7 @@ Sure is a lot of words, eh? In my more human way, I just treat the framework lik
 
 # Interaction Monad Transformer (IMT)
 
-This is an Interactiion Monad that starts with... your choice. All bog-standard `FreeT` machinery applied to a custom `InteractionF` domain signature that you can slap into an LLM, then watch it grow as you decide.
+This is an Interaction Monad that starts with... your choice. All bog-standard `FreeT` machinery applied to a custom `InteractionF` domain signature that you can slap into an LLM, then watch it grow as you decide.
 
 ---
 
