@@ -8,7 +8,7 @@ The framework is designed to _limit_ AI responses and _filter_ them. A way to ap
 
 After one or two small updates, this then became a Dyadic Dialogue Framework.
 
-Built off the _Polymorphic Interaction Monad_ (PIM) Categorical Foundation (see below), it now features various gates, consent, and other fun choices like that. Some updates later, I added the _Polymorphic Interaction Scaffold_ (PIS), which is a bit more operational than PIM.
+Built off the _Interaction Monad Transformet_ (IMT) Categorical Foundation (see below), it now features various gates, consent, and other fun choices like that. Some updates later, I added the _Polymorphic Interaction Scaffold_ (PIS), which is a bit more operational than PIM.
 
 It is a LARGE document and so works best with LLMs which have a LARGE (>85k) context window. Awesome options include Gemma4, Nemotron-cascade, etc. 8B models (and things with less than 64K context) may struggle a little (read: lots). 14B would be the suggested minimum in 2025. Gemma 3 27B is also OK. Larger models (Grok, Gemini, Kimi, Qwen-3.X, Claude, DeepSeek, etc) tend to be better. 
 
@@ -472,135 +472,125 @@ Sure is a lot of words, eh? In my more human way, I just treat the framework lik
 
 -----
 
-# Universal Polymorphic Interactive Monad (PIM)
+# Interaction Monad Transformer (IMT)
 
-This is a Universal Polymorphic Interactive Monad that starts with... your choice. All bog-standard `FreeT` machinery applied to a custom `InteractionF` domain signature that you can slap into an LLM, then watch it grow as you decide.
+This is an Interactiion Monad that starts with... your choice. All bog-standard `FreeT` machinery applied to a custom `InteractionF` domain signature that you can slap into an LLM, then watch it grow as you decide.
 
 ---
 
+`IMT` is a host-parametric interaction monad built with Haskell’s `FreeT`. It supports returned values, choice requests, outcome handling, and state-change requests.
 
-# Algebraic Formalisation of Free Monad Transformer
+## Interaction signature
 
-## The Signature Functor
-
-```haskell
-InteractionF : Set → Set
-InteractionF(X) = Scenario × List Choice × (Choice → X)    [Present]
-                + Choice × (Outcome → X)                    [Process]
-                + StateChange × (NewState → X)              [Transform]
-```
-
-## The Polymorphic Interaction Monad Transformer
+Fix the data types `Scenario`, `Choice`, `Outcome`, `StateChange`, and `NewState`:
 
 ```haskell
-PIM : Mon → Mon
-PIM(M)(A) = FreeT(InteractionF, M)(A)
-          = μX. M(A + InteractionF(X))
+data InteractionF x
+  = Present Scenario [Choice] (Choice -> x)
+  | Process Choice (Outcome -> x)
+  | Transform StateChange (NewState -> x)
+
+instance Functor InteractionF where
+  fmap f (Present s opts k)  = Present s opts (f . k)
+  fmap f (Process c k)       = Process c (f . k)
+  fmap f (Transform d k)     = Transform d (f . k)
 ```
 
-*(Recursive form of `FreeT`; matches Haskell's `FreeT f m a = m (Either a (f (FreeT f m a)))`.)*
+Each constructor contains fixed interaction data and a continuation returning the next result.
 
-## Universal Property (Initiality)
+## FreeT layer
 
-For any monad M equipped with an algebraic operation α : InteractionF ∘ M ⟹ M (a natural transformation satisfying the algebra compatibility condition α_X ∘ InteractionF(μ_{M,X}) = μ_{M,X} ∘ α_{M(X)}), there exists a unique monad morphism h : PIM(M) ⟹ M such that:
-
-```text
-h ∘ lift  = id_M
-h ∘ α_PIM = α ∘ InteractionF(h)
-```
-
-As a consequence of α's compatibility with M's multiplication, h automatically satisfies the monad morphism laws:
-
-```text
-h ∘ η_PIM = η_M              (unit)
-h ∘ μ_PIM = μ_M ∘ (h * h)    (multiplication / horizontal composition)
-```
-
-## Kleisli Category Structure
-
-For a given host monad M, the Kleisli category 𝒦(PIM(M)) has:
-
-- **Objects:** Types A, B, C, …
-- **Morphisms:** A →_𝒦 B ≜ A → PIM(M)(B)
-- **Identity:** η_A : A → PIM(M)(A)
-- **Composition:** (f >=> g)(a) = f(a) >>=_PIM g
-
-## The Adjunction
-
-```text
-PIM : Mon → InteractionAlg(Mon)
-U   : InteractionAlg(Mon) → Mon
-PIM ⊣ U
-```
-
-Where U forgets the `InteractionF`-algebraic operation α on the monad.
-
-## Monad Operations & Lifting
-
-For PIM(M)(A) = M(A + InteractionF(PIM(M)(A))):
-
-### Unit (`η_PIM : A → PIM(M)(A)`)
+The relevant Haskell declarations are:
 
 ```haskell
-η_PIM(a) = η_M(Left(a))
+data FreeF f a b = Pure a | Free (f b)
+
+newtype FreeT f m a = FreeT
+  { runFreeT :: m (FreeF f a (FreeT f m a)) }
+
+type IMT m a = FreeT InteractionF m a
 ```
 
-### Lift (`lift : M(A) → PIM(M)(A)`)
+For `IMT m a`, `runFreeT` exposes a host computation of either:
+
+- a returned value `a`, or
+- an `InteractionF` operation whose continuations return another `IMT m a`.
+
+At the layer level, `FreeF InteractionF a x` represents either `a` or `InteractionF x`.
+
+## Smart constructors
+
+Continuation-general constructors embed interaction operations with `wrap`:
 
 ```haskell
-lift(ma) = ma >>=_M λa. η_M(Left(a))
+present :: Monad m =>
+  Scenario -> [Choice] -> (Choice -> IMT m a) -> IMT m a
+present s opts k = wrap (Present s opts k)
+
+process :: Monad m =>
+  Choice -> (Outcome -> IMT m a) -> IMT m a
+process c k = wrap (Process c k)
+
+transform :: Monad m =>
+  StateChange -> (NewState -> IMT m a) -> IMT m a
+transform d k = wrap (Transform d k)
 ```
 
-### Bind (`>>=_PIM : PIM(M)(A) × (A → PIM(M)(B)) → PIM(M)(B)`)
+When the continuation simply returns the requested value, use `pure`:
 
 ```haskell
-m >>=_PIM f = m >>=_M λstep. case step of
-  Left(a)   → f(a)
-  Right(fx) → η_M(Right(InteractionF(λx. x >>=_PIM f)(fx)))
+presentChoice :: Monad m =>
+  Scenario -> [Choice] -> IMT m Choice
+presentChoice s opts = wrap (Present s opts pure)
+
+processOutcome :: Monad m =>
+  Choice -> IMT m Outcome
+processOutcome c = wrap (Process c pure)
+
+transformState :: Monad m =>
+  StateChange -> IMT m NewState
+transformState d = wrap (Transform d pure)
 ```
 
-Where `InteractionF` maps `g` over the continuations:
+## Host operations and bind
+
+The host and interaction layers remain distinct:
 
 ```haskell
-InteractionF(g)(Present(s, opts, k)) = Present(s, opts, λc. g(k(c)))
-InteractionF(g)(Process(c, k))       = Process(c, λo. g(k(o)))
-InteractionF(g)(Transform(δ, k))     = Transform(δ, λs. g(k(s)))
+pure a  = FreeT (return (Pure a))
+lift ma = FreeT (fmap Pure ma)
+wrap fx = FreeT (return (Free fx))
 ```
 
-## Smart Constructors (Domain Operations)
+`wrap` is the `MonadFree` operation; for `FreeT`, it is defined by `wrap = FreeT . return . Free`.
 
-Lift the raw `InteractionF` constructors directly into `PIM(M)`:
+Bind substitutes a continuation into returned values and maps bind through interaction continuations:
 
 ```haskell
-present : Scenario × List Choice → PIM(M)(Choice)
-present(s, opts) = η_M(Right(Present(s, opts, η_PIM)))
-
-process : Choice → PIM(M)(Outcome)
-process(c) = η_M(Right(Process(c, η_PIM)))
-
-transform : StateChange → PIM(M)(NewState)
-transform(δ) = η_M(Right(Transform(δ, η_PIM)))
+FreeT m >>= f = FreeT $ m >>= \step -> case step of
+  Pure a  -> runFreeT (f a)
+  Free fx -> return (Free (fmap (>>= f) fx))
 ```
 
-## Interpreter Fold (`h` / `iterT`)
+## Fixed-result interpretation
 
-For a fixed type `A`, specializing the natural transformation α to a single component `α_A : InteractionF(M(A)) → M(A)` (or supplying any `InteractionF`-algebra on carrier `M(A)`) gives an `InteractionF`-algebra morphism `h(α_A) : PIM(M)(A) → M(A)` that folds the tree down into the host monad (matching Haskell's `iterT`):
+An algebra for a fixed result type `a` has the form:
 
 ```haskell
-h(α_A) : PIM(M)(A) → M(A)
-h(α_A)(m) = m >>=_M λstep. case step of
-  Left(a)   → η_M(a)
-  Right(fx) → α_A(InteractionF(h(α_A))(fx))
+α :: InteractionF (m a) -> m a
 ```
 
-Expanded by domain constructor:
+The Haskell `iterT` interpreter uses that algebra:
 
 ```haskell
-h(α_A)(m) = m >>=_M λstep. case step of
-  Left(a)                    → η_M(a)
-  Right(Present(s, opts, k)) → α_A(Present(s, opts, λc. h(α_A)(k(c))))
-  Right(Process(c, k))       → α_A(Process(c, λo. h(α_A)(k(o))))
-  Right(Transform(δ, k))     → α_A(Transform(δ, λs. h(α_A)(k(s))))
+iterT :: (Functor f, Monad m) =>
+  (f (m a) -> m a) -> FreeT f m a -> m a
+
+iterT α (FreeT m) = do
+  step <- m
+  case fmap (iterT α) step of
+    Pure a -> return a
+    Free fx -> α fx
 ```
 
-**The Key:** This is useful for choice-progression systems where host monadic effects interleave at every step of an interaction tree.
+The `fmap` step applies `iterT α` to every continuation. The algebra then handles the resulting `Present`, `Process`, or `Transform` operation. Choice, outcome, and state-change policies are supplied through the algebra or caller.
