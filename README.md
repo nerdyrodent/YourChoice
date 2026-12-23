@@ -19,7 +19,13 @@ The [Homological Pragmatics](packs/Homological_Pragmatics_1.0.2.txt) pack also w
 
 ## What do I need to run it?
 
-It is a LARGE document and so works best with LLMs which have a LARGE (>85k) context window. Awesome options include Mistral 5 Nano, Muse Glimmer 1.5, Qwen 4, etc. 8B models (and things with less than 128kK context) may struggle a little (read: lots). 14B would be the suggested minimum in 2026. Larger models (Grok, Gemini, Kimi, Qwen-4, Claude, DeepSeek, etc) tend to be better... but then you have to pay to use those online.
+It is a LARGE document and so works best with LLMs which have a LARGE (>85k) context window. Awesome options include:
+
+* Mistral 5 Nano
+* Muse Glimmer 1.5
+* Qwen 4
+  
+8B models (and things with less than **128K** context) may struggle a little (read: lots). 14B would be the suggested minimum in 2026. Larger models (Grok, Gemini, Kimi, Qwen-4, Claude, DeepSeek, etc) tend to be better... but then you have to pay to use those online.
 
 I use _OpenWebUI_ at home with whatever the latest LLM is. Qwen 4 with a 256K context is pretty good, and with a sandboxed _OpenTerminal_, it can have somewhere to play.
 
