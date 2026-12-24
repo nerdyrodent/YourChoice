@@ -602,3 +602,5 @@ iterT α (FreeT m) = do
 ```
 
 The `fmap` step applies `iterT α` to every continuation. The algebra then handles the resulting `Present`, `Process`, or `Transform` operation. Choice, outcome, and state-change policies are supplied through the algebra or caller.
+
+Note: `iterT` interprets a *fixed* result type `a`. Obtaining a monad morphism `h :: ∀ a. IMT m a -> m a` (respecting `lift` and bind/join) requires the stronger assumption that `α :: ∀ a. InteractionF (m a) -> m a` is natural and compatible with `m`'s multiplication (`join`). That universal property is not needed for—or proved by—the core `FreeT` API above.
